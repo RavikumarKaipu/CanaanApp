@@ -32,7 +32,7 @@ function Footer() {
 
         {/* Third Section */}
         <div className="footer-card">
-          <img src="/assets/pet Grooming.png" alt="logo" className="logo" />
+          <img src="/images/pet2.jpg" alt="logo" className="logo" />
           <h3>The SouthPaws Pet Resort</h3>
           <p>Sus Road, Pune</p>
           <div className="social-icons">
