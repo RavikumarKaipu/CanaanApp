@@ -1,0 +1,385 @@
+:root {
+  --blue: #1061a7;
+  --light-blue: #96b2f3;
+}
+
+.home-container {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  
+}
+
+.carousel-img {
+  width: 100%;
+  height: 90%;
+  object-fit: cover;
+  background-size: contain;
+  transition: all 0.5s ease-in-out;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.5);
+  border: none;
+  color: white;
+  font-size: 32px;
+  cursor: pointer;
+  padding: 12px 16px;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.carousel-btn.left {
+  left: 20px;
+}
+
+.carousel-btn.right {
+  right: 20px;
+}
+
+.carousel-btn:hover {
+  background: rgba(0,0,0,0.7);
+}
+
+/* Dots indicator */
+.dots {
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  background: #ccc;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dot.active {
+  background: #1061a7;
+}
+/* ✅ Testimonials Section */
+.testimonials {
+  background: linear-gradient(135deg, #fff, #f9f9f9);
+  padding: 70px 20px;
+  text-align: center;
+}
+
+.testimonials h1 {
+  font-size: 2.5rem;
+  margin-bottom: 60px;
+  font-weight: bold;
+  color: var(--blue);
+  font-family: 'Trebuchet MS', sans-serif;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.testimonial-card {
+  background: var(--blue);
+  padding: 25px 20px;
+  border-radius: 14px;
+  width: 280px;
+  min-height: 320px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-8px);
+}
+
+.testimonial-card img {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+  object-fit: cover;
+}
+
+.testimonial-card p {
+  margin-bottom: 15px;
+  color: #fff;  
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.testimonial-card h4 {
+  color: #ffffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family:'Times New Roman', Times, serif;
+}
+
+.customer-item {
+  position: relative;
+}
+
+.customer-item .overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.customer-item:hover .overlay {
+  opacity: 1;
+}
+/* ------------------------------
+   Home: Carousel / Testimonials / Customers
+   Append to your existing index.css
+   ------------------------------ */
+
+/* Carousel container (keeps original sizing) */
+.home-container {
+  width: 100vw;
+  height: 100vh; /* kept as you had it */
+  overflow: hidden;
+  position: relative;
+}
+
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-img {
+  width: 100%;
+  height: 90%;
+  object-fit: cover;
+  transition: all 0.5s ease-in-out;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  border: none;
+  color: white;
+  font-size: 32px;
+  cursor: pointer;
+  padding: 12px 16px;
+  border-radius: 50%;
+  z-index: 20;
+  line-height: 1;
+}
+.carousel-btn.left { left: 20px; }
+.carousel-btn.right { right: 20px; }
+.carousel-btn:hover { background: rgba(0,0,0,0.7); }
+
+/* Dots indicator (carousel) */
+.dots {
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  z-index: 20;
+}
+.dot {
+  width: 14px;
+  height: 14px;
+  background: #ccc;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-block;
+}
+.dot.active { background: var(--blue, #1061a7); }
+
+/* ---------------- Testimonials ---------------- */
+.testimonials {
+  background: linear-gradient(135deg, #fff, #f9f9f9);
+  padding: 70px 20px;
+  text-align: center;
+}
+
+.testimonials h1 {
+  font-size: 2.5rem;
+  margin-bottom: 60px;
+  font-weight: 700;
+  color: var(--blue, #1061a7);
+  font-family: 'Trebuchet MS', sans-serif;
+  line-height: 1.05;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+/* testimonial-card (scoped, so it won't conflict with Bootstrap .card) */
+.testimonial-card {
+  background: var(--blue, #1061a7);
+  padding: 25px 20px;
+  border-radius: 14px;
+  width: 280px;
+  min-height: 300px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease;
+}
+.testimonial-card:hover { transform: translateY(-8px); }
+
+.testimonial-card img {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+  object-fit: cover;
+}
+
+.testimonial-card p {
+  margin-bottom: 15px;
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.testimonial-card h4 {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+/* ---------------- Customers gallery ---------------- */
+.customers {
+  text-align: center;
+  margin-bottom: 50px;
+  background: var(--primary-color, #1A4E8D);
+  padding: 20px;
+  position: relative;
+}
+
+/* scope .btn usage so Bootstrap .btn is not affected elsewhere */
+.customers .btn {
+  color: var(--primary-color, #1A4E8D);
+  background: #ffffff;
+  padding: 12px 25px;
+  border-radius: 50px;
+  font-weight: bold;
+  transition: 0.3s;
+  border: none;
+}
+.customers .btn:hover { background: #ffffffa8; }
+
+.customers h2 {
+  font-size: 2.8rem;
+  color: #fff;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+/* Wrapper (keeps arrows positioned) */
+.customer-gallery-wrapper {
+  position: relative;
+  margin-top: 30px;
+  overflow: hidden;
+  padding: 10px 30px;
+}
+
+/* horizontal scroll gallery */
+.customer-gallery {
+  display: flex;
+  gap: 15px;
+  padding: 20px 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+.customer-gallery::-webkit-scrollbar { display: none; }
+
+.customer-gallery .customer-item {
+  flex: 0 0 auto;
+  width: 330px;
+  height: 330px;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.customer-gallery .customer-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+.customer-gallery .customer-item img:hover { transform: scale(1.05); }
+
+/* overlay text on hover */
+.customer-item .overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), rgba(0,0,0,0));
+  color: #fff;
+  padding: 10px;
+  text-align: center;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.customer-item:hover .overlay { opacity: 1; }
+
+/* scroll buttons */
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #ffffffcc;
+  border: none;
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--primary-color, #1A4E8D);
+  cursor: pointer;
+  z-index: 40;
+  padding: 8px 12px;
+  border-radius: 50%;
+  transition: 0.2s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+.scroll-btn:hover { background: #fff; }
+.scroll-btn.left { left: 10px; }
+.scroll-btn.right { right: 10px; }
+
+/* responsive tweaks */
+@media (max-width: 992px) {
+  .testimonial-card { width: 240px; }
+  .customer-gallery-wrapper { padding: 10px 12px; }
+}
+
+@media (max-width: 576px) {
+  .home-container { height: 60vh; } /* smaller viewport carousel height for mobiles */
+  .testimonial-card { width: 100%; }
+  .customer-gallery .customer-item { width: 260px; height: 260px; }
+}
