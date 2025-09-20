@@ -1,20 +1,30 @@
-// src/types/User.ts
 export interface Pet {
+  id?: number | string;
   name: string;
-  breed: string;
-  birthday: string;
-  color: string;
-  favFood: string;
-  favActivity: string;
-  photo?: string;
+  breed?: string;
+  birthday?: string; 
+  color?: string;
+  favFood?: string;
+  favActivity?: string;
+  photo?: string;         
+  gender?: string;
+  spayed?: string;
+  weight?: string;
+}
+
+export interface Profile {
+  id?: number | string;
+  fullName: string;
+  phone?: string;
+  address?: string;
+  photo?:string;
 }
 
 export interface User {
-  id?: string;
-  fullName?: string;
+  id?: number | string;
   username?: string;
   email?: string;
   token?: string;
-  phone?: string;
-  pet?: Pet;
+  profile?: Profile | null;
+  pets?: Pet[] | null;
 }

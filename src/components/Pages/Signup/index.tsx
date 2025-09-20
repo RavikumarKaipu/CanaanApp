@@ -2,8 +2,15 @@ import React, { useState, ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API } from "../../../api";
+import { User } from "../../types/User";
 
-const Signup: React.FC = () => {
+
+interface SignupProps {
+  onSignupSuccess?: (user: User) => void;
+}
+
+
+const Signup: React.FC<SignupProps> = ({ onSignupSuccess }) => {
   const navigate = useNavigate();
   const [signupData, setSignupData] = useState({
     fullName: "",
@@ -21,9 +28,9 @@ const Signup: React.FC = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const {  username, email, password, confirmPassword } = signupData;
+    const { fullName, username, email, password, confirmPassword } = signupData;
 
-    if ( !username || !email || !password || !confirmPassword) {
+    if (!fullName || !username || !email || !password || !confirmPassword) {
       setErrors("⚠️ All fields are required.");
       return;
     }
@@ -36,14 +43,20 @@ const Signup: React.FC = () => {
     try {
       setLoading(true);
       setErrors(null);
-       const response = await axios.post(API.signup(), {
-    username,
-    email,
-    password,
-  });
-  const user = response.data; 
-  navigate("/profile-form", { state: { user } });
-      navigate("/profile-form" );
+
+      // Call API with fullName included
+      const response = await axios.post(API.signup(), {
+        fullName,
+        username,
+        email,
+        password,
+      });
+console.log("user signup response",response);
+      const user:User = response.data.user; // user with profile included
+      if (onSignupSuccess) onSignupSuccess(user);
+
+      // Navigate to profile form page with user data
+      navigate("/profile-form", { state: { user } });
     } catch (err: any) {
       setErrors(err.response?.data?.error || "❌ Signup failed.");
     } finally {
@@ -56,14 +69,14 @@ const Signup: React.FC = () => {
       <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
         <h1 className="text-2xl font-bold mb-6 text-center">Sign Up</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* <input
+          <input
             type="text"
             name="fullName"
             value={signupData.fullName}
             onChange={handleChange}
             placeholder="Full Name"
             className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-          /> */}
+          />
           <input
             type="text"
             name="username"
@@ -107,7 +120,10 @@ const Signup: React.FC = () => {
         </form>
         <p className="mt-4 text-center text-sm">
           Already have an account?{" "}
-          <span className="text-blue-600 font-bold cursor-pointer" onClick={() => navigate("/login")}>
+          <span
+            className="text-blue-600 font-bold cursor-pointer"
+            onClick={() => navigate("/login")}
+          >
             Login
           </span>
         </p>

@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 export interface NavbarProps {
   isLoggedIn: boolean;
   onLogout: () => void;
+  userId?: string | number; // <-- add userId prop
   onShowProfile?: () => void;
   onShowLogin?: () => void;
   onShowSignup?: () => void;
@@ -13,6 +14,7 @@ export interface NavbarProps {
 
 const Navbar: React.FC<NavbarProps> = ({
   isLoggedIn,
+  userId,
   onLogout,
   onShowProfile,
   onShowLogin,
@@ -30,7 +32,9 @@ const Navbar: React.FC<NavbarProps> = ({
     { key: "pharmacy", label: "Pharmacy", options: ["Medicines", "Supplements", "Health Products"] },
   ];
 
-  // Close dropdown if clicked outside
+  const finalUserId = userId || localStorage.getItem("userId");
+
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -43,11 +47,16 @@ const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   return (
-    <nav className="font-sans text-sm shadow-md ">
+    <nav className="font-sans text-sm shadow-md">
       {/* Top Navbar */}
       <div className="flex justify-between items-center px-6 py-3 bg-white h-24">
         <div className="flex items-center gap-5">
-          <img src="/assets/logo.webp" alt="logo" className="h-20 w-20 rounded-full cursor-pointer" onClick={() => navigate("/")} />
+          <img
+            src="/assets/logo.webp"
+            alt="logo"
+            className="h-20 w-20 rounded-full cursor-pointer"
+            onClick={() => navigate("/")}
+          />
           <div className="relative">
             <input
               type="text"
@@ -73,7 +82,7 @@ const Navbar: React.FC<NavbarProps> = ({
             <button
               style={{ backgroundColor: "var(--blue)" }}
               className="flex items-center gap-2 text-white px-4 py-2 rounded-full font-semibold"
-              onClick={() => setShowProfileMenu(prev => !prev)}
+              onClick={() => setShowProfileMenu((prev) => !prev)}
             >
               <UserCircleIcon className="w-6 h-6" /> {isLoggedIn ? "Account" : "Login/Sign Up"}
             </button>
@@ -86,7 +95,7 @@ const Navbar: React.FC<NavbarProps> = ({
                       className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700"
                       onClick={() => onShowProfile && onShowProfile()}
                     >
-                      <Link to='/profile'>Profile</Link>
+                      <Link to={`/profile/${finalUserId}`}>Profile</Link>
                     </li>
                     <li className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700">
                       Settings
@@ -100,16 +109,10 @@ const Navbar: React.FC<NavbarProps> = ({
                   </>
                 ) : (
                   <>
-                    <li
-                      className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700"
-                      onClick={() => onShowLogin && onShowLogin()}
-                    >
+                    <li className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700">
                       <Link to="/login">Login</Link>
                     </li>
-                    <li
-                      className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700"
-                      onClick={() => onShowSignup && onShowSignup()}
-                    >
+                    <li className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700">
                       <Link to="/signup">Signup</Link>
                     </li>
                   </>
@@ -123,7 +126,7 @@ const Navbar: React.FC<NavbarProps> = ({
       {/* Bottom Navbar */}
       <div style={{ backgroundColor: "var(--blue)" }} className="flex items-center px-8 py-2">
         <div className="flex items-center gap-6">
-          {navItems.map(item => (
+          {navItems.map((item) => (
             <div
               key={item.key}
               className="relative"
@@ -132,7 +135,9 @@ const Navbar: React.FC<NavbarProps> = ({
             >
               <button
                 className="flex items-center gap-1 text-white font-medium"
-                onClick={() => setActiveDropdown(prev => (prev === item.key ? null : item.key))}
+                onClick={() =>
+                  setActiveDropdown((prev) => (prev === item.key ? null : item.key))
+                }
               >
                 {item.label}{" "}
                 <span
@@ -146,7 +151,7 @@ const Navbar: React.FC<NavbarProps> = ({
 
               {activeDropdown === item.key && (
                 <ul className="absolute top-full left-0 bg-white text-gray-700 rounded-lg shadow-lg min-w-[160px] mt-1 z-50">
-                  {item.options.map(option => (
+                  {item.options.map((option) => (
                     <li
                       key={option}
                       className="px-4 py-2 hover:bg-blue-200 hover:text-blue-700 cursor-pointer"

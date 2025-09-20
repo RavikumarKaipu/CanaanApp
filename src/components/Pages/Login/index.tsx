@@ -32,19 +32,25 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       setLoading(true);
       setErrors(null);
 
+      // Call backend
       const response = await axios.post(API.login(), { username, password });
-      const user: User = response.data;
+
+      // Backend returns { message, user, token }
+      const { user, token } = response.data;
 
       // Save token in cookie
-      Cookies.set("token", user.token || "", { expires: 7, secure: true, sameSite: "strict" });
+      Cookies.set("token", token, { expires: 7, secure: true, sameSite: "strict" });
 
-      // Update app state
-      onLoginSuccess(user);
+      // Save email in localStorage for ProfileDetails
+     if (user?.id) localStorage.setItem("userId", user.id.toString());
+
+      // Notify parent
+      onLoginSuccess({ ...user, token });
 
       // Navigate to HOME page after login
       navigate("/");
     } catch (err: any) {
-      setErrors(err.response?.data?.message || "❌ Invalid credentials.");
+      setErrors(err.response?.data?.error || "❌ Invalid credentials.");
     } finally {
       setLoading(false);
     }
@@ -81,17 +87,19 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           </button>
         </form>
         <p className="mt-4 text-center text-sm">
-  <span
-    className="text-blue-600 font-bold cursor-pointer"
-    onClick={() => navigate("/forgot-password")}
-  >
-    Forgot Password?
-  </span>
-</p>
-
+          <span
+            className="text-blue-600 font-bold cursor-pointer"
+            onClick={() => navigate("/forgot-password")}
+          >
+            Forgot Password?
+          </span>
+        </p>
         <p className="mt-4 text-center text-sm">
           Don’t have an account?{" "}
-          <span className="text-blue-600 font-bold cursor-pointer" onClick={() => navigate("/signup")}>
+          <span
+            className="text-blue-600 font-bold cursor-pointer"
+            onClick={() => navigate("/signup")}
+          >
             Sign Up
           </span>
         </p>

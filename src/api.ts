@@ -2,8 +2,8 @@
 const BASE_URL = "http://localhost:5000";
 
 export const API = {
-  // Profile
-  getProfile: (email: string) => `${BASE_URL}/api/profile/${email}`,
+
+  getProfile: (id: string | number) => `${BASE_URL}/api/profile/save/${id}`,
   updateProfile: () => `${BASE_URL}/api/profile/update`,
   saveProfile: () => `${BASE_URL}/api/profile/save`,
 

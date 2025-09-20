@@ -2,8 +2,10 @@ import React, { useState, useRef, ChangeEvent, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
 import { API } from "../../../api";
+import axios from "axios";
 
 interface User {
+  id?: string | number; 
   fullName?: string;
   email?: string;
   phone?: string;
@@ -27,6 +29,7 @@ const STEP_LIST = [
 
 interface PetProfileFormProps {
   initialStep?: number;
+  user?: User;
 }
 
 interface FormData {
@@ -49,10 +52,11 @@ interface FormErrors {
   [key: string]: string;
 }
 
-export default function PetProfileForm({ initialStep = 1 }: PetProfileFormProps) {
+export default function PetProfileForm({ initialStep = 1,user: propUser }: PetProfileFormProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const user = (location.state as any)?.user as User | undefined;
+  console.log("prop user data",propUser);
+ const user = propUser || (location.state as any)?.user as User | undefined;
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [step, setStep] = useState(initialStep);
@@ -124,7 +128,6 @@ export default function PetProfileForm({ initialStep = 1 }: PetProfileFormProps)
   };
 
   const handleSave = async () => {
-    // Validate all steps before saving
     for (let i = 1; i <= 3; i++) {
       if (!validateStep(i)) {
         setStep(i);
@@ -133,6 +136,7 @@ export default function PetProfileForm({ initialStep = 1 }: PetProfileFormProps)
     }
 
     const payload = {
+      userId: user?.id,
       fullName: form.ownerName,
       email: form.ownerEmail,
       phone: form.ownerPhone,
@@ -149,24 +153,22 @@ export default function PetProfileForm({ initialStep = 1 }: PetProfileFormProps)
       favActivity: form.favActivity,
     };
 
-    try {
-      const res = await fetch(API.saveProfile(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+  try {
+    const res = await axios.post(API.saveProfile(), payload);
 
-      if (res.ok) {
-        alert("Profile saved successfully!");
-        navigate("/login");
-      } else {
-        const err = await res.json();
-        alert("Error: " + err.error);
-      }
-    } catch (error: any) {
-      alert("Network error: " + error.message);
+    if (res.status === 200 || res.status === 201) {
+      const savedUser = res.data.user;
+      console.log(savedUser)
+      const userId = savedUser.id || savedUser._id;
+      alert(`Profile saved successfully! User ID: ${userId}`);
+      navigate("/login");
+    } else {
+      console.log("Error: " + (res.data?.error || "Unknown error"));
     }
-  };
+  } catch (error: any) {
+    console.log("Network error: " + (error.response?.data?.error || error.message));
+  }
+};
 
   const panelVariants = {
     enter: { opacity: 0, x: 18 },
