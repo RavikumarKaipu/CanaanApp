@@ -5,7 +5,7 @@ import { API } from "../../../api";
 import axios from "axios";
 
 interface User {
-  id?: string | number; 
+  id?: string | number;
   fullName?: string;
   email?: string;
   phone?: string;
@@ -52,16 +52,29 @@ interface FormErrors {
   [key: string]: string;
 }
 
-export default function PetProfileForm({ initialStep = 1,user: propUser }: PetProfileFormProps) {
+export default function PetProfileForm({
+  initialStep = 1,
+  user: propUser,
+}: PetProfileFormProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  console.log("prop user data",propUser);
- const user = propUser || (location.state as any)?.user as User | undefined;
+  const user =
+    propUser || ((location.state as any)?.user as User | undefined);
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [step, setStep] = useState(initialStep);
   const [preview, setPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [existingPhoto, setExistingPhoto] = useState<string | null>(null);
+
+useEffect(() => {
+  if (user?.pet?.photo) {
+    const photoUrl = `${process.env.REACT_APP_API_URL}/uploads/${user.pet.photo}`;
+    setPreview(photoUrl);
+    setExistingPhoto(user.pet.photo); // save filename from backend
+  }
+}, [user]);
+
 
   const [form, setForm] = useState<FormData>({
     ownerName: user?.fullName || "",
@@ -78,14 +91,13 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
     favFood: user?.pet?.favFood || "",
     favActivity: user?.pet?.favActivity || "",
   });
+  
 
-  useEffect(() => {
-    if (user?.pet?.photo) setPreview(user.pet.photo);
-  }, [user]);
+
 
   const update = (key: keyof FormData, value: string | File) => {
-    setForm(prev => ({ ...prev, [key]: value }));
-    setErrors(prev => ({ ...prev, [key]: "" }));
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => ({ ...prev, [key]: "" }));
   };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -110,7 +122,11 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
     } else if (currentStep === 3) {
       if (!form.color) newErrors.color = "Color is required";
       if (!form.favFood) newErrors.favFood = "Favorite food is required";
-      if (!form.favActivity) newErrors.favActivity = "Favorite activity is required";
+      if (!form.favActivity) newErrors.favActivity =
+        "Favorite activity is required";
+      if (!form.gender) newErrors.gender = "Gender is required";
+      if (!form.spayed) newErrors.spayed = "Spayed/Neutered status is required";
+      if (!form.weight) newErrors.weight = "Weight is required";
     }
 
     setErrors(newErrors);
@@ -135,40 +151,52 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
       }
     }
 
-    const payload = {
-      userId: user?.id,
-      fullName: form.ownerName,
-      email: form.ownerEmail,
-      phone: form.ownerPhone,
-      address: "Hyderabad",
-      petName: form.petName,
-      breed: form.breed,
-      birthday: form.birthday,
-      gender: form.gender,
-      spayed: form.spayed,
-      weight: form.weight,
-      photo: form.photo instanceof File ? form.photo.name : preview || "",
-      color: form.color,
-      favFood: form.favFood,
-      favActivity: form.favActivity,
-    };
+ const formData = new FormData();
+  formData.append("userId", user?.id?.toString() || "");
+  formData.append("fullName", form.ownerName);
+  formData.append("email", form.ownerEmail);
+  formData.append("phone", form.ownerPhone);
+  formData.append("address", "Hyderabad");
+  formData.append("petName", form.petName);
+  formData.append("breed", form.breed);
+  formData.append("birthday", form.birthday);
+  formData.append("gender", form.gender);
+  formData.append("spayed", form.spayed);
+  formData.append("weight", form.weight);
+  formData.append("color", form.color);
+  formData.append("favFood", form.favFood);
+  formData.append("favActivity", form.favActivity);
 
-  try {
-    const res = await axios.post(API.saveProfile(), payload);
+  console.log("form.photo",form.photo)
+if (form.photo) {
+  formData.append("photo", form.photo); // File object
+} else if (existingPhoto) {
+  // Send existing backend photo filename
+  formData.append("photo", existingPhoto);
+}
 
-    if (res.status === 200 || res.status === 201) {
-      const savedUser = res.data.user;
-      console.log(savedUser)
-      const userId = savedUser.id || savedUser._id;
-      alert(`Profile saved successfully! User ID: ${userId}`);
-      navigate("/login");
-    } else {
-      console.log("Error: " + (res.data?.error || "Unknown error"));
-    }
-  } catch (error: any) {
-    console.log("Network error: " + (error.response?.data?.error || error.message));
+    try {
+       const res = await axios.post(API.saveProfile(), formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+      if (res.status === 200 || res.status === 201) {
+        const savedUser = res.data.user;
+        const userId = savedUser.id || savedUser._id;
+        if (savedUser.pets?.[0]?.photo) {
+    setPreview(`${process.env.REACT_APP_API_URL}/uploads/${savedUser.pets[0].photo}`);
   }
-};
+        alert(`Profile saved successfully! User ID: ${userId}`);
+        navigate("/login");
+      } else {
+        console.log("Error: " + (res.data?.error || "Unknown error"));
+      }
+    } catch (error: any) {
+      console.log(
+        "Network error: " + (error.response?.data?.error || error.message)
+      );
+    }
+  };
 
   const panelVariants = {
     enter: { opacity: 0, x: 18 },
@@ -196,7 +224,9 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
                 <li
                   key={s.id}
                   className={`flex items-center space-x-2 cursor-pointer ${
-                    step === s.id ? "font-bold text-blue-500" : "text-gray-400"
+                    step === s.id
+                      ? "font-bold text-blue-500"
+                      : "text-gray-400"
                   }`}
                   onClick={() => setStep(s.id)}
                 >
@@ -214,7 +244,10 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
       </aside>
 
       {/* RIGHT PANEL */}
-      <section className="flex-1 p-6 relative" style={{background:'lightblue'}}>
+      <section
+        className="flex-1 p-6 relative"
+        style={{ background: "lightblue" }}
+      >
         <div className="space-y-6">
           <header>
             <div className="text-gray-400 mb-1">
@@ -222,7 +255,8 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
             </div>
             <h2 className="text-xl font-bold text-white">
               {step === 1 && "Tell us about yourself"}
-              {step === 2 && "Yay, we love dogs! Give us the basics about your pup."}
+              {step === 2 &&
+                "Yay, we love dogs! Give us the basics about your pup."}
               {step === 3 && "A few more details about your pup"}
               {step === 4 && "Confirm your profile"}
             </h2>
@@ -252,13 +286,23 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
                             : "Phone"}
                         </span>
                         <input
-                          type={key === "ownerEmail" ? "email" : key === "ownerPhone" ? "tel" : "text"}
+                          type={
+                            key === "ownerEmail"
+                              ? "email"
+                              : key === "ownerPhone"
+                              ? "tel"
+                              : "text"
+                          }
                           className="border px-2 py-1 rounded"
                           value={(form as any)[key]}
-                          onChange={(e) => update(key as keyof FormData, e.target.value)}
+                          onChange={(e) =>
+                            update(key as keyof FormData, e.target.value)
+                          }
                         />
                         {errors[key] && (
-                          <span className="text-orange-500 text-sm">{errors[key]}</span>
+                          <span className="text-orange-500 text-sm">
+                            {errors[key]}
+                          </span>
                         )}
                       </label>
                     ))}
@@ -276,7 +320,11 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
                         value={form.petName}
                         onChange={(e) => update("petName", e.target.value)}
                       />
-                      {errors.petName && <span className="text-orange-500">{errors.petName}</span>}
+                      {errors.petName && (
+                        <span className="text-orange-500">
+                          {errors.petName}
+                        </span>
+                      )}
                     </label>
 
                     <label className="flex flex-col">
@@ -287,29 +335,43 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
                         value={form.breed}
                         onChange={(e) => update("breed", e.target.value)}
                       />
-                      {errors.breed && <span className="text-orange-500">{errors.breed}</span>}
+                      {errors.breed && (
+                        <span className="text-orange-500">
+                          {errors.breed}
+                        </span>
+                      )}
                     </label>
 
                     <label className="flex flex-col">
-                      <span className="font-semibold text-white">Birthday</span>
+                      <span className="font-semibold text-white">
+                        Birthday
+                      </span>
                       <input
                         type="date"
                         className="border px-2 py-1 rounded"
                         value={form.birthday}
                         onChange={(e) => update("birthday", e.target.value)}
                       />
-                      {errors.birthday && <span className="text-orange-500">{errors.birthday}</span>}
+                      {errors.birthday && (
+                        <span className="text-orange-500">
+                          {errors.birthday}
+                        </span>
+                      )}
                     </label>
 
                     <label className="flex flex-col">
-                      <span className="font-semibold text-white">Upload Photo</span>
+                      <span className="font-semibold text-white">
+                        Upload Photo
+                      </span>
                       <input
                         type="file"
                         ref={fileRef}
                         className="border px-2 py-1 rounded"
                         onChange={handleFileChange}
                       />
-                      {errors.photo && <span className="text-orange-500">{errors.photo}</span>}
+                      {errors.photo && (
+                        <span className="text-orange-500">{errors.photo}</span>
+                      )}
                       {preview && (
                         <img
                           src={preview}
@@ -324,6 +386,7 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
                 {/* Step 3 */}
                 {step === 3 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Existing inputs */}
                     {["color", "favFood", "favActivity"].map((key) => (
                       <label key={key} className="flex flex-col">
                         <span className="font-semibold text-white">
@@ -336,34 +399,121 @@ export default function PetProfileForm({ initialStep = 1,user: propUser }: PetPr
                         <input
                           className="border px-2 py-1 rounded"
                           value={(form as any)[key]}
-                          onChange={(e) => update(key as keyof FormData, e.target.value)}
+                          onChange={(e) =>
+                            update(key as keyof FormData, e.target.value)
+                          }
                         />
-                        {errors[key] && <span className="text-orange-500">{errors[key]}</span>}
+                        {errors[key] && (
+                          <span className="text-orange-500">
+                            {errors[key]}
+                          </span>
+                        )}
                       </label>
                     ))}
+
+                    {/* Custom new fields */}
+                    <label className="flex flex-col">
+                      <span className="font-semibold text-white">Gender</span>
+                      <select
+                        className="border px-2 py-1 rounded"
+                        value={form.gender}
+                        onChange={(e) => update("gender", e.target.value)}
+                      >
+                        <option value="">Select Gender</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                      </select>
+                      {errors.gender && (
+                        <span className="text-orange-500">{errors.gender}</span>
+                      )}
+                    </label>
+
+                    <label className="flex flex-col">
+                      <span className="font-semibold text-white">
+                        Spayed / Neutered
+                      </span>
+                      <select
+                        className="border px-2 py-1 rounded"
+                        value={form.spayed}
+                        onChange={(e) => update("spayed", e.target.value)}
+                      >
+                        <option value="">Select</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                      </select>
+                      {errors.spayed && (
+                        <span className="text-orange-500">{errors.spayed}</span>
+                      )}
+                    </label>
+
+                    <label className="flex flex-col">
+                      <span className="font-semibold text-white">Weight</span>
+                      <select
+                        className="border px-2 py-1 rounded"
+                        value={form.weight}
+                        onChange={(e) => update("weight", e.target.value)}
+                      >
+                        <option value="">Select Weight</option>
+                        <option value="0-25 lbs">0-25 lbs</option>
+                        <option value="26-50 lbs">26-50 lbs</option>
+                        <option value="51-75 lbs">51-75 lbs</option>
+                        <option value="76+ lbs">76+ lbs</option>
+                      </select>
+                      {errors.weight && (
+                        <span className="text-orange-500">{errors.weight}</span>
+                      )}
+                    </label>
                   </div>
                 )}
 
                 {/* Step 4 */}
                 {step === 4 && (
-                  <div className="space-y-4 text-white">
-                    <h3 className="text-lg font-bold">Review your profile</h3>
+                  <div className="space-y-4 text-black">
+                    <h3 className="text-lg font-bold ">Review your profile</h3>
                     <div className="space-y-2">
                       {preview && (
-                        <img src={preview} alt="Pet" className="w-28 h-28 object-cover rounded" />
+                        <img
+                          src={preview}
+                          alt="Pet"
+                          className="w-28 h-28 object-cover rounded"
+                        />
                       )}
-                      <p><strong>Name:</strong> {form.ownerName}</p>
-                      <p><strong>Email:</strong> {form.ownerEmail}</p>
-                      <p><strong>Phone:</strong> {form.ownerPhone}</p>
-                      <p><strong>Pet Name:</strong> {form.petName}</p>
-                      <p><strong>Breed:</strong> {form.breed}</p>
-                      <p><strong>Birthday:</strong> {form.birthday}</p>
-                      <p><strong>Color:</strong> {form.color}</p>
-                      <p><strong>Favorite Food:</strong> {form.favFood}</p>
-                      <p><strong>Favorite Activity:</strong> {form.favActivity}</p>
-                      <p><strong>Gender:</strong> {form.gender}</p>
-                      <p><strong>Spayed/Neutered:</strong> {form.spayed}</p>
-                      <p><strong>Weight:</strong> {form.weight}</p>
+                      <p>
+                        <strong className="text-blue-800">Name:</strong> {form.ownerName}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Email:</strong> {form.ownerEmail}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Phone:</strong> {form.ownerPhone}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Pet Name:</strong> {form.petName}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Breed:</strong> {form.breed}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Birthday:</strong> {form.birthday}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Color:</strong> {form.color}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Favorite Food:</strong> {form.favFood}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Favorite Activity:</strong> {form.favActivity}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Gender:</strong> {form.gender}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Spayed/Neutered:</strong> {form.spayed}
+                      </p>
+                      <p>
+                        <strong className="text-blue-800">Weight:</strong> {form.weight}
+                      </p>
                     </div>
                   </div>
                 )}

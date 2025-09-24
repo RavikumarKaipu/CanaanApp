@@ -173,7 +173,7 @@ const Home: React.FC = () => {
 
 <div
   ref={galleryRef}
-  className="flex gap-4 overflow-x-auto scroll-smooth py-4 scrollbar-hide"
+  className="flex gap-4 overflow-x-hidden scroll-smooth py-4 scrollbar-hide"
 >
   {imagesSet.map((src, idx) => (
     <div

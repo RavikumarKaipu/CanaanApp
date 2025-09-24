@@ -1,5 +1,7 @@
-import React, { useState } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
+import Cookies from "js-cookie";
 import Home from "./components/Home";
 import ProfileDetails from "./components/ProfileDetails";
 import PetProfileForm from "./components/Pages/Profile";
@@ -8,14 +10,28 @@ import Login from "./components/Pages/Login";
 import Signup from "./components/Pages/Signup";
 import Navbar from "./components/Navbar";
 import ForgotPassword from "./components/Pages/ForgotPassword";
-import { User } from "../src/components/types/User";
+import { User } from "./components/types/User";
+import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import WishlistPage from "./components/Pages/whishlist";
+import CartPage from "./components/Pages/cart";
+import SettingsPage from "./components/Pages/setting";
 
 const App: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState<User | null>(null);
 
-
-  const navigate = useNavigate();
+  // Load user data from cookies/localStorage on app start
+  useEffect(() => {
+    const token = Cookies.get("token");
+    const storedUser = localStorage.getItem("user");
+    if (token && storedUser) {
+      setIsLoggedIn(true);
+      setUserData(JSON.parse(storedUser));
+    }
+  }, []);
 
   const handleLoginSuccess = (user: User) => {
     setIsLoggedIn(true);
@@ -25,62 +41,108 @@ const App: React.FC = () => {
   const handleLogout = () => {
     setIsLoggedIn(false);
     setUserData(null);
-    navigate("/");
+    Cookies.remove("token");
+    localStorage.removeItem("user");
+    navigate("/login");
   };
 
-  // const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  //   return isLoggedIn && userData ? <>{children}</> : <Navigate to="/" />;
-  // };
+  const hideNavFooter =
+    location.pathname === "/login" ||
+    location.pathname === "/signup" ||
+    location.pathname === "/forgot-password";
+
+  const pageVariants = {
+    hidden: { opacity: 0, y: "-100%" },
+    visible: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: "100%" },
+  };
 
   return (
     <>
-      <Navbar isLoggedIn={isLoggedIn} onLogout={handleLogout} />
+      {!hideNavFooter && <Navbar isLoggedIn={isLoggedIn} onLogout={handleLogout} />}
 
-      <div className="min-h-screen">
+      <div className="min-h-screen w-full">
         <Routes>
-          {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login onLoginSuccess={handleLoginSuccess} />} />
           <Route path="/signup" element={<Signup onSignupSuccess={setUserData} />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/whishlist" element={<WishlistPage />} />
+          <Route path="/setting" element={<SettingsPage />} />
           <Route
             path="/forgot-password"
             element={<ForgotPassword onBack={() => navigate("/login")} />}
           />
-
-          {/* Protected Routes */}
           <Route
             path="/profile/:id"
             element={
-              // <ProtectedRoute>/
-                <div className="min-h-screen flex flex-col items-center py-10 px-4">
-                  <div className="w-full max-w-3xl">
-                    {userData && <ProfileDetails userId={userData.id} />}
-                  </div>
-                </div>
-              // </ProtectedRoute>
+              <motion.div
+                className="min-h-screen w-full bg-gradient-to-r from-blue-900 to-blue-700 flex justify-center py-10 px-4"
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                variants={pageVariants}
+                transition={{ duration: 0.6, ease: "easeInOut" }}
+              >
+                <motion.div
+                  className="w-full max-w-6xl"
+                  initial={{ scale: 0.95, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                >
+                  {userData ? (
+                    <ProfileDetails userId={userData.id} />
+                  ) : (
+                    <Navigate to="/login" />
+                  )}
+                </motion.div>
+              </motion.div>
             }
           />
-
           <Route
             path="/profile-form"
             element={
-              // <ProtectedRoute>
-                <div className="min-h-screen flex flex-col items-center py-10 px-4">
-                  <div className="w-full max-w-3xl">
-                    {userData && <PetProfileForm user={userData as User & { id: string | number }} />}
-
-                  </div>
-                </div>
-              // </ProtectedRoute>
+              <motion.div
+                className="min-h-screen w-full bg-gradient-to-r from-blue-800 to-blue-600 flex justify-center py-10 px-4"
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                variants={pageVariants}
+                transition={{ duration: 0.6, ease: "easeInOut" }}
+              >
+                <motion.div
+                  className="w-full max-w-6xl"
+                  initial={{ scale: 0.95, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                >
+                  {userData ? (
+                    <PetProfileForm user={userData as User & { id: string | number }} />
+                  ) : (
+                    <Navigate to="/login" />
+                  )}
+                </motion.div>
+              </motion.div>
             }
           />
 
-          {/* Fallback Route */}
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </div>
 
-      <Footer />
+      {!hideNavFooter && <Footer />}
+
+      {/* WhatsApp Floating Button */}
+      <div className="fixed bottom-5 right-5 z-50">
+        <a
+          href="https://wa.me/919876543210"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-14 h-14 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center shadow-lg transition-transform transform hover:scale-110"
+        >
+          <WhatsAppIcon style={{ fontSize: 28 }} />
+        </a>
+      </div>
     </>
   );
 };

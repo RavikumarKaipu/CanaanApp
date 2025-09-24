@@ -2,11 +2,13 @@ import React, { useState, ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Cookies from "js-cookie";
+import { motion } from "framer-motion";
+import { Eye, EyeOff } from "lucide-react";
 import { User } from "../../types/User";
 import { API } from "../../../api";
 
 interface LoginProps {
-  onLoginSuccess: (user: User) => void;
+  onLoginSuccess: (user: User, token: string) => void;
 }
 
 const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
@@ -14,6 +16,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [loginData, setLoginData] = useState({ username: "", password: "" });
   const [errors, setErrors] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setLoginData({ ...loginData, [e.target.name]: e.target.value });
@@ -32,22 +35,14 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       setLoading(true);
       setErrors(null);
 
-      // Call backend
       const response = await axios.post(API.login(), { username, password });
-
-      // Backend returns { message, user, token }
-      const { user, token } = response.data;
-
-      // Save token in cookie
-      Cookies.set("token", token, { expires: 7, secure: true, sameSite: "strict" });
-
-      // Save email in localStorage for ProfileDetails
-     if (user?.id) localStorage.setItem("userId", user.id.toString());
-
-      // Notify parent
-      onLoginSuccess({ ...user, token });
-
-      // Navigate to HOME page after login
+      if(!(response.status===200)){
+        setErrors("❌ Invalid Credentials")  
+      } 
+       const { user, token } = response.data;
+        Cookies.set("token", token, { expiresIn: '7d', secure: true, sameSite: "strict" });
+      localStorage.setItem("user", JSON.stringify(user));
+      onLoginSuccess(user, token);
       navigate("/");
     } catch (err: any) {
       setErrors(err.response?.data?.error || "❌ Invalid credentials.");
@@ -57,53 +52,111 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <h1 className="text-2xl font-bold mb-6 text-center">Login</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="text"
-            name="username"
-            value={loginData.username}
-            onChange={handleChange}
-            placeholder="Username"
-            className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <input
-            type="password"
-            name="password"
-            value={loginData.password}
-            onChange={handleChange}
-            placeholder="Password"
-            className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          {errors && <p className="text-red-500 text-md">{errors}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2 bg-blue-700 text-white font-semibold rounded-md hover:bg-blue-900 transition"
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-sm">
-          <span
-            className="text-blue-600 font-bold cursor-pointer"
-            onClick={() => navigate("/forgot-password")}
-          >
-            Forgot Password?
-          </span>
+    <div className="min-h-screen flex">
+      {/* Left Section */}
+      <motion.div
+        initial={{ x: -100, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        className="w-1/2 bg-black text-white flex flex-col justify-center items-center px-10"
+      >
+        <h1 className="text-4xl font-extrabold mb-4">Welcome Back!</h1>
+        <p className="text-lg opacity-90 text-center">
+          Log in to continue exploring your personalized dashboard.
         </p>
-        <p className="mt-4 text-center text-sm">
-          Don’t have an account?{" "}
-          <span
-            className="text-blue-600 font-bold cursor-pointer"
-            onClick={() => navigate("/signup")}
+      </motion.div>
+
+      {/* Right Section */}
+      <motion.div
+        initial={{ x: 100, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        style={{ background: "var(--blue)" }}
+        className="w-1/2 flex justify-center items-center pt-10"
+      >
+        <div className="p-10 rounded-2xl shadow-2xl w-full max-w-md">
+          <motion.h1
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="text-3xl font-bold mb-6 text-center text-white"
           >
-            Sign Up
-          </span>
-        </p>
-      </div>
+            Login
+          </motion.h1>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <motion.input
+              whileFocus={{ scale: 1.02 }}
+              type="text"
+              name="username"
+              value={loginData.username}
+              onChange={handleChange}
+              placeholder="Username"
+              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
+            />
+            <div className="relative">
+              <motion.input
+                whileFocus={{ scale: 1.02 }}
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={loginData.password}
+                onChange={handleChange}
+                placeholder="Password"
+                className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
+              />
+              <span
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-2.5 cursor-pointer text-gray-500"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </span>
+            </div>
+            {errors && (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-orange-500 text-md"
+              >
+                {errors}
+              </motion.p>
+            )}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              type="submit"
+              disabled={loading}
+              className="w-full py-2 bg-black text-white font-semibold rounded-md hover:bg-gray-900 transition"
+            >
+              {loading ? "Logging in..." : "Login"}
+            </motion.button>
+          </form>
+
+          <p className="mt-4 text-center text-sm">
+            <span
+              className="text-blue-600 cursor-pointer text-white"
+              onClick={() => navigate("/forgot-password")}
+            >
+              Forgot Password?
+            </span>
+          </p>
+          <p className="mt-2 text-center text-md">
+            Don’t have an account?{" "}
+            <span
+              className="text-white font-bold cursor-pointer"
+              onClick={() => navigate("/signup")}
+            >
+              Sign Up
+            </span>
+          </p>
+          <p className="mt-2 text-center text-md">
+            Go to{" "}
+            <span
+              className="text-white font-bold cursor-pointer"
+              onClick={() => navigate("/")}
+            >
+              HomePage
+            </span>
+          </p>
+        </div>
+      </motion.div>
     </div>
   );
 };

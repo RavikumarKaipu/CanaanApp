@@ -11,6 +11,7 @@ export const API = {
   login: () => `${BASE_URL}/api/auth/login`,
   signup: () => `${BASE_URL}/api/auth/signup`,
 
+
   // OTP / Forgot Password
   verifyEmail: () => `${BASE_URL}/api/otp/verify-email`,
   sendOtp: () => `${BASE_URL}/api/otp/send-otp`,
