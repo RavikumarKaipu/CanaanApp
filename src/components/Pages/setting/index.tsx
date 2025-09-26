@@ -24,9 +24,11 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { API } from "../../../api";
+import { User } from "../../types/User";
 
 interface SettingsPageProps {
   userId?: string | number;
+  userData?: User | null;
 }
 
 const passwordRules = [
@@ -36,7 +38,7 @@ const passwordRules = [
   { id: 4, label: "At least one special character (!@#$%^&*)", test: (pw: string) => /[!@#$%^&*]/.test(pw) },
 ];
 
-const SettingsPage: React.FC<SettingsPageProps> = () => {
+const SettingsPage: React.FC<SettingsPageProps> = ({userData}) => {
   const accountRef = useRef<HTMLDivElement | null>(null);
   const notificationsRef = useRef<HTMLDivElement | null>(null);
   const securityRef = useRef<HTMLDivElement | null>(null);
@@ -55,8 +57,9 @@ const SettingsPage: React.FC<SettingsPageProps> = () => {
   const [message, setMessage] = useState<string | null>(null);
   const [messageColor, setMessageColor] = useState<"red" | "green" | "">("");
 
-  const username = localStorage.getItem("username");
-  const email = localStorage.getItem("email");
+
+  const username = userData?.username || "";
+  const email = userData?.email || "";
 
   const [notifications, setNotifications] = useState({
     emailAlerts: true,

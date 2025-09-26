@@ -15,6 +15,10 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import WishlistPage from "./components/Pages/whishlist";
 import CartPage from "./components/Pages/cart";
 import SettingsPage from "./components/Pages/setting";
+import Admin from "./components/Admin";
+import AdminRoute from "./components/Admin/adminRoute";
+import ForgotUsername from "./components/Pages/ForgotUsername";
+import PetCatalogPage from "./components/Pages/PetCatLog";
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -45,34 +49,41 @@ const App: React.FC = () => {
     localStorage.removeItem("user");
     navigate("/login");
   };
+   console.log("User Data in Navbar:", userData);
 
   const hideNavFooter =
     location.pathname === "/login" ||
     location.pathname === "/signup" ||
-    location.pathname === "/forgot-password";
+    location.pathname === "/forgot-password"||
+    location.pathname==="/forgot-username";
 
   const pageVariants = {
-    hidden: { opacity: 0, y: "-100%" },
-    visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: "100%" },
+    hidden: { opacity: 0, x: "-100%" },
+    visible: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: "100%" },
   };
 
   return (
-    <>
-      {!hideNavFooter && <Navbar isLoggedIn={isLoggedIn} onLogout={handleLogout} />}
+    <>  
+      {!hideNavFooter && <Navbar isLoggedIn={isLoggedIn} userData={userData} onLogout={handleLogout} />}
 
       <div className="min-h-screen w-full">
         <Routes>
+          <Route path="/admin" element={<AdminRoute user={userData}><Admin /></AdminRoute>} />
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login onLoginSuccess={handleLoginSuccess} />} />
           <Route path="/signup" element={<Signup onSignupSuccess={setUserData} />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/whishlist" element={<WishlistPage />} />
-          <Route path="/setting" element={<SettingsPage />} />
+          <Route path="/setting"  element={<SettingsPage userData={userData}/>} />
+          <Route path="/products" element={<PetCatalogPage />} />
+          <Route path="/admin" element={<Admin/>}/>
           <Route
             path="/forgot-password"
             element={<ForgotPassword onBack={() => navigate("/login")} />}
           />
+          <Route path="/forgot-username" element={<ForgotUsername />} />
+
           <Route
             path="/profile/:id"
             element={
@@ -103,7 +114,8 @@ const App: React.FC = () => {
             path="/profile-form"
             element={
               <motion.div
-                className="min-h-screen w-full bg-gradient-to-r from-blue-800 to-blue-600 flex justify-center py-10 px-4"
+                style={{ backgroundColor: "var(--blue)" }}
+                className="min-h-screen w-full flex justify-center py-10 px-4"
                 initial="hidden"
                 animate="visible"
                 exit="exit"

@@ -46,7 +46,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
   const handleSendOtp = async () => {
     setLoading(true);
     try {
-      const response = await axios.post<{ message: string }>(API.sendOtp(),{ email },{timeout:5000});
+      const response = await axios.post<{ message: string }>(API.sendOtp(),{ email },{timeout:9000});
       console.log("emial response",response)
       setMessage(response.data.message);
       setMessageColor("green");

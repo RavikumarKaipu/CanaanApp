@@ -121,8 +121,8 @@ const Home: React.FC = () => {
               className="w-28 h-28 rounded-full mx-auto mb-4 object-cover"
             />
             <p className="mb-3 text-sm">
-              “I'm a testimonial. Click to edit me and add text that says something nice about you
-              and your services.”
+              "CANAAN PetCare has been amazing! Their team is so friendly and professional,
+               making every visit stress-free for my furry friend. Highly recommend their grooming and health services!"
             </p>
             <h4 className="font-semibold">Dani, Pacific Heights</h4>
           </div>
@@ -134,8 +134,8 @@ const Home: React.FC = () => {
               className="w-28 h-28 rounded-full mx-auto mb-4 object-cover"
             />
             <p className="mb-3 text-sm">
-              “I'm a testimonial. Click to edit me and add text that says something nice about you
-              and your services.”
+              "From vaccinations to grooming, CANAAN PetCare offers a full range of services under one roof. 
+              Their attention to detail and genuine care for pets is unmatched."
             </p>
             <h4 className="font-semibold">Tommy, Stonestown</h4>
           </div>
@@ -147,8 +147,7 @@ const Home: React.FC = () => {
               className="w-28 h-28 rounded-full mx-auto mb-4 object-cover"
             />
             <p className="mb-3 text-sm">
-              “I'm a testimonial. Click to edit me and add text that says something nice about you
-              and your services.”
+             "I trust CANAAN PetCare with my pets completely. The staff is knowledgeable, caring, and always ensures my pets are comfortable and happy. Excellent service every time!"
             </p>
             <h4 className="font-semibold">Jill & Emma, Hayes Valley</h4>
           </div>

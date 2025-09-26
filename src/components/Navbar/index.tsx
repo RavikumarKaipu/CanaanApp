@@ -3,12 +3,14 @@ import { UserCircleIcon } from "@heroicons/react/24/solid";
 import { HeartIcon, ShoppingBagIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { User } from "../types/User";
 
 export interface NavbarProps {
   isLoggedIn: boolean;
   onLogout: () => void;
   userId?: string | number;
   onShowProfile?: () => void;
+  userData?: User | null;
 }
 
 const Navbar: React.FC<NavbarProps> = ({
@@ -16,6 +18,7 @@ const Navbar: React.FC<NavbarProps> = ({
   userId,
   onLogout,
   onShowProfile,
+   userData,
 }) => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -79,6 +82,7 @@ const Navbar: React.FC<NavbarProps> = ({
     return () => clearInterval(interval);
   }, [placeholderIndex, typingForward]);
 
+
   // Rotate services
   useEffect(() => {
     const interval = setInterval(() => {
@@ -101,6 +105,7 @@ const Navbar: React.FC<NavbarProps> = ({
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
+  
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -200,8 +205,13 @@ const Navbar: React.FC<NavbarProps> = ({
                       <li className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700" onClick={() => onShowProfile && onShowProfile()}>Profile</li>
                     </Link>
                     <li className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700" onClick={()=>navigate('/setting')}>Settings</li>
+                    {userData?.role==="ADMIN" && (
+                    <li className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700" onClick={() => navigate("/admin")}>
+                          Admin Panel
+                    </li>
+                    )}
                     <li className="px-4 py-2 cursor-pointer text-red-600 font-bold hover:bg-red-100" onClick={onLogout}>Logout</li>
-                  </>
+                  </> 
                 ) : (
                   <>
                     <Link to="/login"><li className="px-4 py-2 cursor-pointer hover:bg-blue-200 hover:text-blue-700">Login</li></Link>
@@ -222,7 +232,7 @@ const Navbar: React.FC<NavbarProps> = ({
               key={item.key}
               className="relative"
               onMouseEnter={() => setActiveDropdown(item.key)}
-              onMouseLeave={() => setActiveDropdown(null)}
+              // onMouseLeave={() => setActiveDropdown(null)}
             >
               <button
                 className="flex items-center gap-1 text-white font-medium"

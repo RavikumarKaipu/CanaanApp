@@ -9,6 +9,7 @@ import { API } from "../../../api";
 
 interface LoginProps {
   onLoginSuccess: (user: User, token: string) => void;
+  userData?: User | null;
 }
 
 const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
@@ -137,6 +138,15 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               Forgot Password?
             </span>
           </p>
+          <p className="mt-2 text-center text-sm">
+  <span
+    className="text-blue-600 cursor-pointer text-white"
+    onClick={() => navigate("/forgot-username")}
+  >
+    Forgot Username?
+  </span>
+</p>
+
           <p className="mt-2 text-center text-md">
             Don’t have an account?{" "}
             <span
